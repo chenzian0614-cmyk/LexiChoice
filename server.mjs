@@ -319,3 +319,6 @@ const server = createServer(async (req, res) => {
 
 const port = Number(process.env.PORT || 3000);
 server.listen(port, () => console.log(`LexiChoice is running at http://localhost:${port}`));
+
+// Cloudflare Workers uses the Node.js HTTP compatibility layer to serve API routes.
+export { server };
