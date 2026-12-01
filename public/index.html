@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f5ef">
+  <title>LexiChoice · 语境选词练习</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="LexiChoice 首页"><span class="brand-mark">L</span><span>LexiChoice</span></a>
+    <span class="top-note">把“我认识这个词”变成“我知道怎么选”</span>
+    <button id="switch-profile" class="profile-switch" type="button" hidden>切换学习档案</button>
+  </header>
+
+  <main>
+    <section class="intro">
+      <p class="eyebrow">CONTEXTUAL WORD CHOICE</p>
+      <h1>一个词，放进语境里再选</h1>
+      <p class="intro-copy">带上一句你正在翻译的话，选出最拿不准的表达。先自己做决定，再看 AI 怎样解释这次选择。</p>
+    </section>
+
+    <section id="profile-gate" class="profile-gate">
+      <p class="eyebrow">WELCOME TO LEXICHOICE</p>
+      <h2>创建一个属于你的学习档案</h2>
+      <div id="profile-list" class="profile-list"></div>
+      <form id="new-profile-form" class="new-profile-form">
+        <label for="nickname">你的昵称</label>
+        <div class="inline-input"><input id="nickname" type="text" maxlength="24" autocomplete="nickname" placeholder="输入或随机生成一个昵称" required><button id="random-nickname" class="dice-button" type="button" aria-label="随机生成昵称" title="随机生成昵称">🎲</button><button class="primary-button" type="submit"><span>创建并开始</span><span aria-hidden="true">↗</span></button></div>
+        <p id="profile-error" class="form-error" hidden></p>
+      </form>
+    </section>
+
+    <section id="app-shell" hidden>
+      <div class="active-profile-line"><span>当前学习档案</span><strong id="active-profile-name"></strong><span class="local-badge">保存在本机</span></div>
+      <nav class="flow" aria-label="学习流程">
+        <span class="flow-item active" data-flow="1"><i>1</i>带来语境</span><b>›</b>
+        <span class="flow-item" data-flow="2"><i>2</i>先做选择</span><b>›</b>
+        <span class="flow-item" data-flow="3"><i>3</i>理解差异</span><b>›</b>
+        <span class="flow-item" data-flow="4"><i>4</i>迁移练习</span>
+      </nav>
+
+      <section class="workspace" aria-label="选词学习流程">
+        <div class="left-column">
+          <section id="input-panel" class="input-panel">
+            <div class="section-heading"><span class="step">01</span><div><h2>先带来一句语境</h2><p>句子和使用场景必填，补充上下文选填。词性不用自己判断。</p></div></div>
+            <label for="sentence">你的中文句子 <span class="required">必填</span></label>
+            <textarea id="sentence" rows="3" maxlength="1000" placeholder="例如：这项政策有助于提高公众的环保意识。"></textarea>
+            <div class="field-grid">
+              <div><label for="domain">这次想练习的场景 <span class="required">必选</span></label><select id="domain" required><option value="">选择一个场景</option><option value="General">General · 通用表达与常见搭配</option><option>政治与公共政策</option><option>经济与商业</option><option>教育</option><option>环境</option><option>科技</option><option>健康与医疗</option><option>媒体与文化</option><option>其他</option></select></div>
+              <div><label for="target">不确定的词或短语 <span class="required">必填</span></label><input id="target" type="text" maxlength="100" placeholder="例如：提高"></div>
+            </div>
+            <p class="helper">可以选择一个词，也可以选择完整短语。只想学通用用法时请选择 General。</p>
+            <div class="context-upload">
+              <div class="context-upload-heading"><label for="context">补充上下文 <span class="optional">选填</span></label><span>粘贴前后文，或拖入文本文件</span></div>
+              <div id="context-dropzone" class="context-dropzone">
+                <textarea id="context" rows="3" maxlength="6000" placeholder="可粘贴段落、文本目的或读者信息。完整句子仍是主要分析依据。"></textarea>
+                <div class="drop-hint"><span aria-hidden="true">＋</span><span>把 .txt 或 .md 文件拖到这里，或</span><button id="choose-context-file" type="button" class="inline-link">选择文件</button><input id="context-file" type="file" accept=".txt,.md,text/plain,text/markdown" hidden></div>
+              </div>
+              <p id="context-file-status" class="context-file-status" aria-live="polite"></p>
+            </div>
+            <button id="generate-button" class="primary-button" type="button"><span>生成候选表达</span><span aria-hidden="true">↗</span></button>
+            <p class="privacy-note">AI 会收到本次练习内容用于分析。请勿输入个人敏感信息。</p>
+          </section>
+
+          <section id="choice-panel" class="input-panel choice-panel" hidden>
+            <div class="section-heading"><span class="step">02</span><div><h2>先自己选一个</h2><p>候选项不排序、不标答案。选出你此刻最想用的表达。</p></div></div>
+            <fieldset id="candidate-list" class="candidate-list"><legend>你的英文选择 <span class="required">必选</span></legend></fieldset>
+            <div class="add-candidate"><label for="custom-candidate">想比较的词不在列表里？可以自己补充</label><div class="inline-input"><input id="custom-candidate" type="text" maxlength="80" placeholder="输入一个英文词或短语"><button id="add-candidate" type="button" class="quiet-button">添加</button></div></div>
+            <fieldset class="confidence-field"><legend>你对这个选择有多确定？ <span class="required">必选</span></legend><div class="confidence-options"><label class="choice"><input type="radio" name="confidence" value="我在猜"><span>我在猜</span></label><label class="choice"><input type="radio" name="confidence" value="不太确定"><span>不太确定</span></label><label class="choice"><input type="radio" name="confidence" value="比较确定"><span>比较确定</span></label></div></fieldset>
+            <fieldset class="reason-field"><legend>你主要根据什么来选？ <span class="optional">可选，可多选</span></legend><div class="reason-options"><label class="reason-chip"><input type="checkbox" name="reason" value="词义"><span>词义</span></label><label class="reason-chip"><input type="checkbox" name="reason" value="搭配"><span>搭配</span></label><label class="reason-chip"><input type="checkbox" name="reason" value="正式程度"><span>正式程度</span></label><label class="reason-chip"><input type="checkbox" name="reason" value="语感"><span>语感</span></label><label class="reason-chip"><input type="checkbox" name="reason" value="猜测"><span>主要靠猜</span></label></div></fieldset>
+            <div class="button-row"><button id="back-button" class="secondary-button" type="button">返回修改语境</button><button id="analyze-button" class="primary-button" type="button"><span>提交我的选择</span><span aria-hidden="true">↗</span></button></div>
+            <p class="privacy-note">此时还没有显示推荐答案。提交后 AI 才会结合你的选择给反馈。</p>
+          </section>
+
+          <section class="review-panel">
+            <div class="review-heading"><div><p class="eyebrow">YOUR REVIEW LIST</p><h2>复习计划</h2></div><span id="review-count" class="review-count">0</span></div>
+            <p class="review-intro">换到新的、有具体上下文的句子里，看看你能不能迁移判断。悬停在分类上可查看说明。</p>
+            <div class="review-tabs" role="tablist" aria-label="复习分类">
+              <button class="review-tab active" type="button" role="tab" aria-selected="true" data-review-tab="new">待复习 <span id="count-new">0</span></button>
+              <button class="review-tab" type="button" role="tab" aria-selected="false" data-review-tab="stuck" data-tooltip="多次复习仍容易选错，或总是拿不准的词。" aria-label="常卡住：多次复习仍容易选错，或总是拿不准的词。">常卡住 <span id="count-stuck">0</span></button>
+              <button class="review-tab" type="button" role="tab" aria-selected="false" data-review-tab="forgotten" data-tooltip="之前在新语境中多次掌握，后来又出现困难的词。" aria-label="又忘了：之前在新语境中多次掌握，后来又出现困难的词。">又忘了 <span id="count-forgotten">0</span></button>
+              <button class="review-tab" type="button" role="tab" aria-selected="false" data-review-tab="mastered" data-tooltip="连续两次在新语境中选得合适、且把握较高的词，会暂时放在这里。" aria-label="已掌握：连续两次在新语境中选得合适、且把握较高的词，会暂时放在这里。">已掌握 <span id="count-mastered">0</span></button>
+            </div>
+            <div id="review-list" class="review-list"><p class="review-empty">完成一次练习后，需要回看的选择会出现在这里。</p></div>
+            <section id="review-session" class="review-session" hidden></section>
+          </section>
+        </div>
+
+        <section id="result-panel" class="result-panel" aria-live="polite">
+          <div id="empty-state" class="empty-state"><div class="empty-illustration" aria-hidden="true"><span>词</span><i>?</i></div><p class="result-kicker">YOUR LEARNING SPACE</p><h2>先选，再理解为什么</h2><p>选择之后，AI 会结合句子、领域和你的判断，解释哪个表达更贴合，以及其他选项何时也能成立。</p></div>
+          <div id="loading-state" class="loading-state" hidden><span class="loader" aria-hidden="true"></span><h2>正在读你的语境…</h2><p>AI 会针对你的选择组织反馈，请稍等片刻。</p></div>
+          <div id="error-state" class="error-state" hidden role="alert"></div>
+          <div id="analysis-result" class="analysis-result" hidden></div>
+        </section>
+      </section>
+    </section>
+
+    <dialog id="welcome-dialog" class="welcome-dialog" aria-labelledby="welcome-title">
+      <div id="welcome-content">
+        <div class="welcome-sparkle" aria-hidden="true">✦</div>
+        <p class="eyebrow">A TINY TOUR</p>
+        <h2 id="welcome-title">欢迎来到 LexiChoice！</h2>
+        <p>带上一句中文和一个拿不准的词，先自己选，再看 AI 帮你拆解语境和词义。之后换个新句子再试试，把判断方法真正变成自己的。</p>
+        <div class="welcome-actions">
+          <button id="skip-welcome" class="welcome-skip" type="button">跳过，直接开始</button>
+          <button id="start-welcome" class="welcome-start" type="button">好，开始试试 ↗</button>
+        </div>
+      </div>
+    </dialog>
+    <footer>LexiChoice · Contextual Word Choice Practice</footer>
+  </main>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
